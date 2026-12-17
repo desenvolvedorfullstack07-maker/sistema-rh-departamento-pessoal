@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DP + RH — Departamento Pessoal e Recursos Humanos</title>
+<meta name="description" content="Solução de Departamento Pessoal e RH em HTML, CSS e JavaScript: funcionários, cargos, departamentos, folha de pagamento, férias, ponto, relatórios e planilhas.">
+<style>
+:root{
+  --navy:#050505;--navy2:#111827;--blue:#0284c7;--cyan:#38bdf8;--gold:#7dd3fc;
+  --bg:#eaf6ff;--card:#fff;--text:#111827;--muted:#5b6b7c;--line:#c7e7f7;
+  --green:#15965c;--red:#d64545;--orange:#e58a00;--purple:#7457d6;
+  --shadow:0 14px 36px rgba(2,132,199,.14);--radius:18px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,#000,#07131f 58%,#082f49);color:#fff;padding:26px 20px;overflow:auto}
+.brand{display:flex;gap:13px;align-items:center;margin-bottom:30px}
+.logo{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#bae6fd,#38bdf8);color:#000;font-weight:900;font-size:22px;box-shadow:0 10px 24px rgba(56,189,248,.35)}
+.brand h1{font-size:21px;line-height:1;margin:0}.brand p{margin:5px 0 0;color:#bae6fd;font-size:12px}
+.nav{display:grid;gap:7px}
+.nav button{border:0;background:transparent;color:#e0f2fe;text-align:left;padding:12px 13px;border-radius:12px;display:flex;gap:11px;align-items:center;font-weight:650;transition:.18s}
+.nav button:hover{background:rgba(255,255,255,.09);transform:translateX(2px)}
+.nav button.active{background:#fff;color:var(--navy);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.nav .ico{width:23px;text-align:center}
+.side-card{margin-top:28px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px}
+.side-card strong{display:block;margin-bottom:6px}.side-card p{color:#bae6fd;font-size:13px;line-height:1.5;margin:0}
+.main{min-width:0;padding:28px}
+.topbar{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:24px}
+.eyebrow{color:var(--blue);font-weight:850;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+.topbar h2{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:6px 0 8px;color:var(--navy)}
+.topbar p{margin:0;color:var(--muted);max-width:760px;line-height:1.55}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;padding:11px 15px;font-weight:800;box-shadow:0 5px 16px rgba(2,132,199,.08);transition:.18s}
+.btn:hover{transform:translateY(-1px);border-color:#bae6fd}
+.btn.primary{background:linear-gradient(135deg,#0369a1,#0ea5e9);border-color:transparent;color:#fff}
+.btn.gold{background:linear-gradient(135deg,#bae6fd,#38bdf8);border-color:transparent;color:#000}
+.btn.danger{background:#fff1f1;color:var(--red);border-color:#ffd2d2}
+.btn.small{padding:7px 10px;border-radius:9px;font-size:13px}
+.view{display:none}.view.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:18px}.grid.metrics{grid-template-columns:repeat(5,minmax(150px,1fr))}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.metric{position:relative;overflow:hidden;min-height:142px}
+.metric:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-48px;top:-48px;background:rgba(56,189,248,.16)}
+.metric .label{color:var(--muted);font-size:13px;font-weight:750}.metric .value{font-size:31px;font-weight:900;color:var(--navy);margin:12px 0 5px}.metric .hint{font-size:13px;color:var(--muted)}
+.metric .symbol{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#e0f2fe;margin-bottom:14px;font-size:20px}
+.card h3{margin:0 0 6px;color:var(--navy);font-size:19px}.card .sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 16px}
+.section-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.field{display:grid;gap:7px}.field label{font-size:12px;font-weight:850;color:#164e63;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{width:100%;border:1px solid #bae6fd;background:#fbfdff;border-radius:11px;padding:11px 12px;color:var(--text);outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(56,189,248,.20);background:#fff}
+textarea{min-height:82px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.form-grid .wide{grid-column:span 2}.form-grid .full{grid-column:1/-1}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:760px;background:#fff}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid #dff3fd;vertical-align:middle}
+th{background:#eaf6ff;color:#075985;font-size:11px;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
+tr:last-child td{border-bottom:0}tbody tr:hover{background:#f0f9ff}
+.person{display:flex;align-items:center;gap:11px;min-width:190px}.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:var(--navy);font-weight:900;flex:0 0 auto}
+.person strong{display:block}.person span,.muted{color:var(--muted);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:850;white-space:nowrap}
+.badge.green{background:#e7f7ef;color:#087443}.badge.blue{background:#e0f2fe;color:#0369a1}.badge.orange{background:#fff3df;color:#a45d00}.badge.red{background:#ffecec;color:#b42318}.badge.gray{background:#eef2f7;color:#52677f}.badge.purple{background:#f0ebff;color:#5b3fc4}
+.list{display:grid;gap:11px}.list-item{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:13px;border:1px solid var(--line);border-radius:13px;background:#fbfdff}
+.list-item strong{display:block}.list-item span{color:var(--muted);font-size:13px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 76px;gap:12px;align-items:center;margin:13px 0;font-size:13px}
+.bar{height:12px;background:#dff3fd;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.bar.gold i{background:linear-gradient(90deg,#000,#38bdf8)}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+.toast{position:fixed;right:22px;bottom:22px;z-index:50;background:var(--navy);color:#fff;border-radius:14px;padding:14px 17px;box-shadow:0 18px 44px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);pointer-events:none;transition:.22s;max-width:min(420px,calc(100vw - 44px))}
+.toast.show{opacity:1;transform:none}
+.notice{border-left:4px solid var(--cyan);background:#f0f9ff;padding:13px 15px;border-radius:10px;color:#075985;line-height:1.5;font-size:13px}
+.kpi-line{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)}.kpi-line:last-child{border-bottom:0}
+.mobile-nav{display:none}
+@media(max-width:1180px){.grid.metrics{grid-template-columns:repeat(3,1fr)}.grid.three{grid-template-columns:1fr 1fr}}
+@media(max-width:880px){
+  .app{display:block}.sidebar{position:static;height:auto;padding:18px}.brand{margin-bottom:16px}.side-card{display:none}
+  .nav{display:flex;overflow:auto;padding-bottom:4px}.nav button{white-space:nowrap}.main{padding:20px 14px 34px}.topbar{display:block}.actions{justify-content:flex-start;margin-top:16px}
+  .grid.metrics,.grid.two,.grid.three{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.bar-row{grid-template-columns:105px 1fr 62px}
+}
+@media print{.sidebar,.actions,.toolbar,.no-print{display:none!important}.app{display:block}.main{padding:0}.card{box-shadow:none}.view{display:none!important}#view-relatorios{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">DP</div>
+      <div><h1>DP + RH</h1><p>Departamento Pessoal</p></div>
+    </div>
+    <nav class="nav" aria-label="Módulos do sistema">
+      <button class="active" data-view="dashboard"><span class="ico">▦</span>Dashboard</button>
+      <button data-view="funcionarios"><span class="ico">👥</span>Funcionários</button>
+      <button data-view="estrutura"><span class="ico">🏢</span>Cargos e áreas</button>
+      <button data-view="folha"><span class="ico">💰</span>Folha de pagamento</button>
+      <button data-view="ferias"><span class="ico">🌴</span>Férias</button>
+      <button data-view="ponto"><span class="ico">🕘</span>Controle de ponto</button>
+      <button data-view="relatorios"><span class="ico">📊</span>Relatórios</button>
+    </nav>
+    <div class="side-card">
+      <strong>Dados salvos no navegador</strong>
+      <p>Este protótipo usa localStorage. Exporte planilhas para backup e migre para uma API com banco de dados em produção.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">Departamento Pessoal + RH</div>
+        <h2 id="pageTitle">Visão geral da equipe</h2>
+        <p id="pageSubtitle">Acompanhe pessoas, custos, férias e presença em um só lugar.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="exportEmployees()">⬇ Planilha de funcionários</button>
+        <button class="btn gold" onclick="showView('funcionarios');focusEmployeeForm()">＋ Novo funcionário</button>
+      </div>
+    </header>
+
+    <section id="view-dashboard" class="view active">
+      <div class="grid metrics" id="metrics"></div>
+      <div class="grid two" style="margin-top:18px">
+        <article class="card">
+          <h3>Funcionários por departamento</h3>
+          <p class="sub">Distribuição atual da equipe ativa.</p>
+          <div id="deptChart"></div>
+        </article>
+        <article class="card">
+          <h3>Próximas férias</h3>
+          <p class="sub">Programações aprovadas ou pendentes.</p>
+          <div class="list" id="upcomingVacations"></div>
+        </article>
+      </div>
+      <div class="grid two" style="margin-top:18px">
+        <article class="card">
+          <h3>Resumo financeiro</h3>
+          <p class="sub">Estimativa mensal da folha dos funcionários ativos.</p>
+          <div id="financeSummary"></div>
+        </article>
+        <article class="card">
+          <h3>Presença de hoje</h3>
+          <p class="sub">Registros de entrada realizados no dia.</p>
+          <div class="list" id="todayPresence"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-funcionarios" class="view">
+      <article class="card">
+        <div class="section-head">
+          <div><h3 id="employeeFormTitle">Cadastrar funcionário</h3><p class="sub">Preencha os dados principais. Cargo e departamento alimentam folha e relatórios.</p></div>
+          <button class="btn small" onclick="resetEmployeeForm()">Limpar</button>
+        </div>
+        <form id="employeeForm">
+          <input type="hidden" id="empId">
+          <div class="form-grid">
+            <div class="field wide"><label for="empName">Nome completo *</label><input id="empName" required placeholder="Ex.: Maria Silva"></div>
+            <div class="field"><label for="empCode">Matrícula</label><input id="empCode" placeholder="Automática"></div>
+            <div class="field"><label for="empEmail">E-mail *</label><input id="empEmail" type="email" required placeholder="nome@empresa.com"></div>
+            <div class="field"><label for="empPhone">Telefone / WhatsApp</label><input id="empPhone" placeholder="(24) 99999-9999"></div>
+            <div class="field"><label for="empStatus">Status</label><select id="empStatus"><option>Ativo</option><option>Férias</option><option>Afastado</option><option>Desligado</option></select></div>
+            <div class="field"><label for="empRole">Cargo *</label><select id="empRole" required></select></div>
+            <div class="field"><label for="empDept">Departamento *</label><select id="empDept" required></select></div>
+            <div class="field"><label for="empSalary">Salário bruto (R$) *</label><input id="empSalary" type="number" min="0" step="0.01" required placeholder="3500"></div>
+            <div class="field"><label for="empHired">Data de admissão *</label><input id="empHired" type="date" required></div>
+            <div class="field"><label for="empCity">Cidade</label><input id="empCity" placeholder="Volta Redonda/RJ"></div>
+            <div class="field"><label for="empWorkload">Carga horária semanal</label><select id="empWorkload"><option>44h</option><option>40h</option><option>36h</option><option>30h</option><option>20h</option></select></div>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" type="submit">Salvar funcionário</button>
+            <button class="btn" type="button" onclick="seedDemo(true)">Restaurar dados de exemplo</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="card" style="margin-top:18px">
+        <div class="section-head">
+          <div><h3>Quadro de funcionários</h3><p class="sub" id="employeeCount"></p></div>
+          <div class="actions">
+            <button class="btn small" onclick="exportEmployees()">CSV</button>
+            <button class="btn small" onclick="exportEmployeesExcel()">Excel</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input id="employeeSearch" style="flex:2;min-width:220px" placeholder="Buscar nome, cargo, e-mail ou matrícula...">
+          <select id="employeeDeptFilter" style="flex:1;min-width:180px"></select>
+          <select id="employeeStatusFilter" style="flex:1;min-width:160px"><option value="">Todos os status</option><option>Ativo</option><option>Férias</option><option>Afastado</option><option>Desligado</option></select>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Funcionário</th><th>Cargo / área</th><th>Admissão</th><th>Salário</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="employeeRows"></tbody>
+        </table></div>
+      </article>
+    </section>
+
+    <section id="view-estrutura" class="view">
+      <div class="grid two">
+        <article class="card">
+          <h3>Departamentos</h3><p class="sub">Áreas usadas nos cadastros e relatórios.</p>
+          <form id="deptForm" class="toolbar">
+            <input id="newDept" required placeholder="Novo departamento" style="flex:1">
+            <button class="btn primary">Adicionar</button>
+          </form>
+          <div class="list" id="deptList"></div>
+        </article>
+        <article class="card">
+          <h3>Cargos</h3><p class="sub">Cargos com departamento e salário-base de referência.</p>
+          <form id="roleForm">
+            <div class="form-grid" style="grid-template-columns:1fr 1fr">
+              <div class="field"><label>Cargo</label><input id="newRole" required placeholder="Ex.: Analista de RH"></div>
+              <div class="field"><label>Departamento</label><select id="newRoleDept"></select></div>
+              <div class="field"><label>Salário-base</label><input id="newRoleSalary" type="number" min="0" step="0.01" placeholder="4000"></div>
+              <div class="field"><label>&nbsp;</label><button class="btn primary">Adicionar cargo</button></div>
+            </div>
+          </form>
+          <div class="list" id="roleList" style="margin-top:16px"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-folha" class="view">
+      <article class="card">
+        <div class="section-head">
+          <div><h3>Folha de pagamento mensal</h3><p class="sub">Estimativa para funcionários ativos, com INSS progressivo, IRRF simplificado e FGTS patronal.</p></div>
+          <div class="actions">
+            <button class="btn small" onclick="exportPayroll()">CSV</button>
+            <button class="btn small" onclick="exportPayrollExcel()">Excel</button>
+          </div>
+        </div>
+        <div class="notice">Valores demonstrativos. Antes de pagar, valide convenção coletiva, benefícios, horas extras, dependentes, pensões e regras vigentes com a contabilidade.</div>
+        <div id="payrollSummary" class="grid metrics" style="grid-template-columns:repeat(4,minmax(150px,1fr));margin:18px 0"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Funcionário</th><th>Bruto</th><th>INSS</th><th>IRRF</th><th>Líquido</th><th>FGTS empresa</th><th>Custo total</th></tr></thead>
+          <tbody id="payrollRows"></tbody>
+        </table></div>
+      </article>
+    </section>
+
+    <section id="view-ferias" class="view">
+      <div class="grid two">
+        <article class="card">
+          <h3>Programar férias</h3><p class="sub">Registre período, status e observações.</p>
+          <form id="vacationForm">
+            <div class="form-grid" style="grid-template-columns:1fr 1fr">
+              <div class="field full"><label>Funcionário</label><select id="vacEmployee" required></select></div>
+              <div class="field"><label>Início</label><input id="vacStart" type="date" required></div>
+              <div class="field"><label>Fim</label><input id="vacEnd" type="date" required></div>
+              <div class="field"><label>Status</label><select id="vacStatus"><option>Pendente</option><option>Aprovada</option><option>Em andamento</option><option>Concluída</option><option>Cancelada</option></select></div>
+              <div class="field"><label>Abono pecuniário</label><select id="vacBonus"><option>Não</option><option>Sim</option></select></div>
+              <div class="field full"><label>Observações</label><textarea id="vacNotes" placeholder="Ex.: período aquisitivo, substituto, observações do gestor..."></textarea></div>
+            </div>
+            <div class="toolbar"><button class="btn primary">Salvar férias</button><button class="btn" type="button" onclick="exportVacations()">Exportar CSV</button></div>
+          </form>
+        </article>
+        <article class="card">
+          <h3>Calendário de férias</h3><p class="sub">Ordenado pela data de início.</p>
+          <div class="list" id="vacationList"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-ponto" class="view">
+      <div class="grid two">
+        <article class="card">
+          <h3>Registrar ponto</h3><p class="sub">Selecione o funcionário. O sistema registra entrada e, no próximo clique, saída.</p>
+          <div class="field"><label>Funcionário</label><select id="punchEmployee"></select></div>
+          <div class="toolbar">
+            <button class="btn gold" onclick="registerPunch()">🕘 Registrar agora</button>
+            <button class="btn" onclick="exportPunches()">Exportar CSV</button>
+          </div>
+          <div class="notice" id="punchHint">Nenhum registro selecionado.</div>
+        </article>
+        <article class="card">
+          <h3>Registros recentes</h3><p class="sub">Entradas, saídas e horas calculadas.</p>
+          <div class="table-wrap"><table style="min-width:620px">
+            <thead><tr><th>Data</th><th>Funcionário</th><th>Entrada</th><th>Saída</th><th>Horas</th><th></th></tr></thead>
+            <tbody id="punchRows"></tbody>
+          </table></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-relatorios" class="view">
+      <div class="actions no-print" style="justify-content:flex-start;margin-bottom:18px">
+        <button class="btn primary" onclick="window.print()">🖨 Imprimir relatório</button>
+        <button class="btn" onclick="exportEmployeesExcel()">Funcionários Excel</button>
+        <button class="btn" onclick="exportPayrollExcel()">Folha Excel</button>
+        <button class="btn" onclick="exportVacations()">Férias CSV</button>
+        <button class="btn" onclick="exportPunches()">Ponto CSV</button>
+      </div>
+      <div class="grid two">
+        <article class="card"><h3>Custo por departamento</h3><p class="sub">Salários brutos mensais dos ativos.</p><div id="deptCostChart"></div></article>
+        <article class="card"><h3>Indicadores de pessoas</h3><p class="sub">Leitura rápida para gestão.</p><div id="peopleIndicators"></div></article>
+      </div>
+      <article class="card" style="margin-top:18px">
+        <h3>Ranking salarial</h3><p class="sub">Maiores salários brutos cadastrados.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Funcionário</th><th>Cargo</th><th>Departamento</th><th>Tempo de empresa</th><th>Salário</th></tr></thead>
+          <tbody id="salaryRanking"></tbody>
+        </table></div>
+      </article>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const STORAGE_KEY='dp-rh-v1';
+const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const dateFmt=new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC'});
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const addDays=(iso,days)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)};
+const fmtDate=iso=>iso?dateFmt.format(new Date(iso+'T12:00:00Z')):'—';
+const initials=name=>name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let state;
+function seedData(){
+  const today=todayISO();
+  const employees=[
+    ['Ana Paula Costa','ana.costa@empresa.com','(24) 98811-1020','Analista de RH','Recursos Humanos',5200,'2023-02-13','Volta Redonda/RJ'],
+    ['Bruno Almeida','bruno.almeida@empresa.com','(24) 98822-2040','Desenvolvedor Full Stack','Tecnologia',9800,'2022-08-01','Volta Redonda/RJ'],
+    ['Carla Mendes','carla.mendes@empresa.com','(24) 97733-3050','Designer UX/UI','Produto',7600,'2023-05-15','Barra Mansa/RJ'],
+    ['Diego Santos','diego.santos@empresa.com','(24) 96644-4060','Analista Financeiro','Financeiro',6100,'2021-11-08','Volta Redonda/RJ'],
+    ['Elisa Rocha','elisa.rocha@empresa.com','(24) 95555-5070','Consultora Comercial','Comercial',5800,'2024-01-22','Resende/RJ'],
+    ['Felipe Martins','felipe.martins@empresa.com','(24) 94466-6080','Técnico de Operações','Operações',4300,'2022-03-14','Volta Redonda/RJ'],
+    ['Gabriela Lima','gabriela.lima@empresa.com','(24) 93377-7090','Analista de Dados','Tecnologia',8900,'2023-09-04','Piraí/RJ'],
+    ['Henrique Souza','henrique.souza@empresa.com','(24) 92288-8010','Gerente Comercial','Comercial',12500,'2020-06-01','Volta Redonda/RJ']
+  ].map((x,i)=>({id:uid()+i,code:'FUN-'+String(i+1).padStart(3,'0'),name:x[0],email:x[1],phone:x[2],role:x[3],dept:x[4],salary:x[5],hired:x[6],city:x[7],status:'Ativo',workload:'44h'}));
+  return {
+    departments:['Recursos Humanos','Tecnologia','Produto','Financeiro','Comercial','Operações'],
+    roles:[
+      {id:uid()+'r1',name:'Analista de RH',dept:'Recursos Humanos',salary:5200},
+      {id:uid()+'r2',name:'Desenvolvedor Full Stack',dept:'Tecnologia',salary:9800},
+      {id:uid()+'r3',name:'Designer UX/UI',dept:'Produto',salary:7600},
+      {id:uid()+'r4',name:'Analista Financeiro',dept:'Financeiro',salary:6100},
+      {id:uid()+'r5',name:'Consultora Comercial',dept:'Comercial',salary:5800},
+      {id:uid()+'r6',name:'Técnico de Operações',dept:'Operações',salary:4300},
+      {id:uid()+'r7',name:'Analista de Dados',dept:'Tecnologia',salary:8900},
+      {id:uid()+'r8',name:'Gerente Comercial',dept:'Comercial',salary:12500}
+    ],
+    employees,
+    vacations:[
+      {id:uid()+'v1',empId:employees[1].id,start:addDays(today,12),end:addDays(today,31),status:'Aprovada',bonus:'Não',notes:'Substituto definido pela liderança.'},
+      {id:uid()+'v2',empId:employees[4].id,start:addDays(today,28),end:addDays(today,47),status:'Pendente',bonus:'Sim',notes:'Aguardando aprovação do gestor.'},
+      {id:uid()+'v3',empId:employees[0].id,start:addDays(today,55),end:addDays(today,69),status:'Aprovada',bonus:'Não',notes:''}
+    ],
+    punches:[
+      {id:uid()+'p1',empId:employees[0].id,date:today,in:'08:02',out:''},
+      {id:uid()+'p2',empId:employees[1].id,date:today,in:'08:15',out:''},
+      {id:uid()+'p3',empId:employees[3].id,date:today,in:'07:58',out:''},
+      {id:uid()+'p4',empId:employees[6].id,date:addDays(today,-1),in:'08:05',out:'17:12'}
+    ]
+  };
+}
+function load(){
+  try{state=JSON.parse(localStorage.getItem(STORAGE_KEY))||seedData()}catch{state=seedData()}
+  save(false);
+}
+function save(render=true){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));if(render)renderAll()}
+function seedDemo(confirmFirst=false){
+  if(confirmFirst&&!confirm('Restaurar os dados de exemplo? Os dados atuais serão substituídos.'))return;
+  state=seedData();save();toast('Dados de exemplo restaurados.');
+}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('show'),3200)}
+const activeEmployees=()=>state.employees.filter(e=>e.status!=='Desligado');
+const employeeById=id=>state.employees.find(e=>e.id===id);
+function tenure(hired){
+  const start=new Date(hired+'T12:00:00Z'),now=new Date();
+  let months=(now.getUTCFullYear()-start.getUTCFullYear())*12+now.getUTCMonth()-start.getUTCMonth();
+  if(now.getUTCDate()<start.getUTCDate())months--;
+  if(months<1)return 'Menos de 1 mês';
+  const y=Math.floor(months/12),m=months%12;
+  return [y?y+(y===1?' ano':' anos'):'',m?m+(m===1?' mês':' meses'):''].filter(Boolean).join(' e ');
+}
+function calcINSS(salary){
+  const brackets=[[1518,.075],[2793.88,.09],[4190.83,.12],[8157.41,.14]];
+  let tax=0,prev=0;
+  for(const [limit,rate] of brackets){if(salary>prev)tax+=(Math.min(salary,limit)-prev)*rate;prev=limit;if(salary<=limit)break}
+  return Math.min(tax,951.63);
+}
+function calcIRRF(base){
+  const brackets=[[2428.80,0,0],[2826.65,.075,182.16],[3751.05,.15,394.16],[4664.68,.225,675.49],[Infinity,.275,908.73]];
+  const [,rate,ded]=brackets.find(([limit])=>base<=limit);
+  return Math.max(0,base*rate-ded);
+}
+function payroll(emp){
+  const gross=+emp.salary||0,inss=calcINSS(gross),irrf=calcIRRF(gross-inss),fgts=gross*.08,net=gross-inss-irrf;
+  return {gross,inss,irrf,fgts,net,cost:gross+fgts};
+}
+function statusBadge(status){
+  const map={Ativo:'green',Férias:'orange',Afastado:'red',Desligado:'gray',Aprovada:'green',Pendente:'orange','Em andamento':'blue',Concluída:'gray',Cancelada:'red'};
+  return `<span class="badge ${map[status]||'gray'}">${esc(status)}</span>`;
+}
+const titles={
+  dashboard:['Visão geral da equipe','Acompanhe pessoas, custos, férias e presença em um só lugar.'],
+  funcionarios:['Funcionários','Cadastre, edite, filtre e exporte o quadro de pessoas.'],
+  estrutura:['Cargos e departamentos','Organize a estrutura da empresa e salários de referência.'],
+  folha:['Folha de pagamento','Estimativa mensal com encargos e custo total por funcionário.'],
+  ferias:['Férias','Programe períodos, acompanhe aprovações e evite conflitos.'],
+  ponto:['Controle de ponto','Registre entradas e saídas e exporte a jornada.'],
+  relatorios:['Relatórios','Indicadores, custos por área e ranking salarial.']
+};
+function showView(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  $('pageTitle').textContent=titles[view][0];$('pageSubtitle').textContent=titles[view][1];
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function focusEmployeeForm(){setTimeout(()=>$('empName').focus(),80)}
+
+function renderSelects(){
+  const deptOptions=state.departments.map(d=>`<option>${esc(d)}</option>`).join('');
+  $('empDept').innerHTML=deptOptions;$('newRoleDept').innerHTML=deptOptions;
+  $('employeeDeptFilter').innerHTML='<option value="">Todos os departamentos</option>'+deptOptions;
+  $('empRole').innerHTML=state.roles.map(r=>`<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('');
+  const empOptions=activeEmployees().map(e=>`<option value="${e.id}">${esc(e.name)} — ${esc(e.role)}</option>`).join('');
+  $('vacEmployee').innerHTML=empOptions;$('punchEmployee').innerHTML=empOptions;
+}
+function renderDashboard(){
+  const active=activeEmployees(),pay=active.map(payroll);
+  const gross=pay.reduce((s,x)=>s+x.gross,0),net=pay.reduce((s,x)=>s+x.net,0),cost=pay.reduce((s,x)=>s+x.cost,0);
+  const todayPunches=state.punches.filter(p=>p.date===todayISO()&&p.in);
+  const upcoming=state.vacations.filter(v=>v.end>=todayISO()&&v.status!=='Cancelada').sort((a,b)=>a.start.localeCompare(b.start));
+  $('metrics').innerHTML=[
+    ['👥','Funcionários ativos',active.length,state.departments.length+' departamentos'],
+    ['💰','Folha bruta mensal',money.format(gross),'Salários dos ativos'],
+    ['🏢','Custo estimado',money.format(cost),'Bruto + FGTS patronal'],
+    ['🌴','Férias programadas',upcoming.length,'Próximos períodos'],
+    ['🕘','Presentes hoje',todayPunches.length,'Entradas registradas']
+  ].map(x=>`<article class="card metric"><div class="symbol">${x[0]}</div><div class="label">${x[1]}</div><div class="value">${x[2]}</div><div class="hint">${x[3]}</div></article>`).join('');
+
+  const counts=state.departments.map(d=>[d,active.filter(e=>e.dept===d).length]).filter(x=>x[1]);
+  const max=Math.max(1,...counts.map(x=>x[1]));
+  $('deptChart').innerHTML=counts.length?counts.map(([d,n])=>`<div class="bar-row"><span>${esc(d)}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><strong>${n}</strong></div>`).join(''):'<div class="empty">Nenhum funcionário ativo.</div>';
+  $('upcomingVacations').innerHTML=upcoming.slice(0,5).map(v=>{const e=employeeById(v.empId);return `<div class="list-item"><div><strong>${esc(e?.name||'Funcionário removido')}</strong><span>${fmtDate(v.start)} a ${fmtDate(v.end)}</span></div>${statusBadge(v.status)}</div>`}).join('')||'<div class="empty">Nenhuma férias programada.</div>';
+  $('financeSummary').innerHTML=[
+    ['Salários brutos',gross],['INSS dos funcionários',pay.reduce((s,x)=>s+x.inss,0)],['IRRF estimado',pay.reduce((s,x)=>s+x.irrf,0)],['Total líquido',net],['FGTS da empresa',pay.reduce((s,x)=>s+x.fgts,0)],['Custo total estimado',cost]
+  ].map(x=>`<div class="kpi-line"><span>${x[0]}</span><strong>${money.format(x[1])}</strong></div>`).join('');
+  $('todayPresence').innerHTML=todayPunches.map(p=>{const e=employeeById(p.empId);return `<div class="list-item"><div><strong>${esc(e?.name||'—')}</strong><span>Entrada às ${esc(p.in)}${p.out?' · saída às '+esc(p.out):''}</span></div><span class="badge ${p.out?'gray':'green'}">${p.out?'Concluído':'Trabalhando'}</span></div>`}).join('')||'<div class="empty">Nenhuma entrada registrada hoje.</div>';
+}
+function filteredEmployees(){
+  const q=$('employeeSearch').value.trim().toLowerCase(),dept=$('employeeDeptFilter').value,status=$('employeeStatusFilter').value;
+  return state.employees.filter(e=>(!q||[e.name,e.email,e.role,e.dept,e.code].join(' ').toLowerCase().includes(q))&&(!dept||e.dept===dept)&&(!status||e.status===status));
+}
+function renderEmployees(){
+  const rows=filteredEmployees();
+  $('employeeCount').textContent=`${rows.length} de ${state.employees.length} funcionário(s) exibido(s).`;
+  $('employeeRows').innerHTML=rows.map(e=>`<tr>
+    <td><div class="person"><div class="avatar">${initials(e.name)}</div><div><strong>${esc(e.name)}</strong><span>${esc(e.code)} · ${esc(e.email)}</span></div></div></td>
+    <td><strong>${esc(e.role)}</strong><br><span class="muted">${esc(e.dept)}</span></td>
+    <td>${fmtDate(e.hired)}<br><span class="muted">${tenure(e.hired)}</span></td>
+    <td><strong>${money.format(e.salary)}</strong></td><td>${statusBadge(e.status)}</td>
+    <td style="white-space:nowrap"><button class="btn small" onclick="editEmployee('${e.id}')">Editar</button> <button class="btn small danger" onclick="deleteEmployee('${e.id}')">Excluir</button></td>
+  </tr>`).join('')||'<tr><td colspan="6"><div class="empty">Nenhum funcionário encontrado.</div></td></tr>';
+}
+function renderStructure(){
+  $('deptList').innerHTML=state.departments.map(d=>{
+    const people=activeEmployees().filter(e=>e.dept===d),cost=people.reduce((s,e)=>s+ +e.salary,0);
+    return `<div class="list-item"><div><strong>${esc(d)}</strong><span>${people.length} funcionário(s) · ${money.format(cost)}/mês</span></div><button class="btn small danger" onclick="deleteDept('${esc(d).replace(/'/g,"\\'")}')">Excluir</button></div>`;
+  }).join('');
+  $('roleList').innerHTML=state.roles.map(r=>`<div class="list-item"><div><strong>${esc(r.name)}</strong><span>${esc(r.dept)} · base ${money.format(r.salary||0)}</span></div><button class="btn small danger" onclick="deleteRole('${r.id}')">Excluir</button></div>`).join('')||'<div class="empty">Nenhum cargo cadastrado.</div>';
+}
+function renderPayroll(){
+  const active=activeEmployees(),rows=active.map(e=>({e,p:payroll(e)}));
+  const sum=k=>rows.reduce((s,x)=>s+x.p[k],0);
+  $('payrollSummary').innerHTML=[
+    ['💼','Folha bruta',money.format(sum('gross'))],['🧾','Descontos',money.format(sum('inss')+sum('irrf'))],
+    ['✅','Total líquido',money.format(sum('net'))],['🏢','Custo empresa',money.format(sum('cost'))]
+  ].map(x=>`<article class="card metric" style="min-height:118px"><div class="symbol">${x[0]}</div><div class="label">${x[1]}</div><div class="value" style="font-size:24px">${x[2]}</div></article>`).join('');
+  $('payrollRows').innerHTML=rows.map(({e,p})=>`<tr><td><div class="person"><div class="avatar">${initials(e.name)}</div><div><strong>${esc(e.name)}</strong><span>${esc(e.role)} · ${esc(e.dept)}</span></div></div></td><td>${money.format(p.gross)}</td><td>${money.format(p.inss)}</td><td>${money.format(p.irrf)}</td><td><strong>${money.format(p.net)}</strong></td><td>${money.format(p.fgts)}</td><td><strong>${money.format(p.cost)}</strong></td></tr>`).join('')||'<tr><td colspan="7"><div class="empty">Nenhum funcionário ativo.</div></td></tr>';
+}
+function vacationDays(v){return Math.max(0,Math.round((new Date(v.end)-new Date(v.start))/86400000)+1)}
+function renderVacations(){
+  const rows=[...state.vacations].sort((a,b)=>a.start.localeCompare(b.start));
+  $('vacationList').innerHTML=rows.map(v=>{const e=employeeById(v.empId);return `<div class="list-item"><div><strong>${esc(e?.name||'Funcionário removido')}</strong><span>${fmtDate(v.start)} a ${fmtDate(v.end)} · ${vacationDays(v)} dia(s) · abono: ${esc(v.bonus)}</span>${v.notes?`<br><span>${esc(v.notes)}</span>`:''}</div><div style="display:grid;gap:7px;justify-items:end">${statusBadge(v.status)}<button class="btn small danger" onclick="deleteVacation('${v.id}')">Excluir</button></div></div>`}).join('')||'<div class="empty">Nenhuma férias registrada.</div>';
+}
+function workedHours(p){
+  if(!p.in||!p.out)return '—';
+  const [ih,im]=p.in.split(':').map(Number),[oh,om]=p.out.split(':').map(Number);
+  let mins=(oh*60+om)-(ih*60+im);if(mins<0)mins+=1440;
+  return Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'min';
+}
+function renderPunches(){
+  const rows=[...state.punches].sort((a,b)=>(b.date+b.in).localeCompare(a.date+a.in)).slice(0,30);
+  $('punchRows').innerHTML=rows.map(p=>{const e=employeeById(p.empId);return `<tr><td>${fmtDate(p.date)}</td><td><strong>${esc(e?.name||'—')}</strong></td><td>${esc(p.in||'—')}</td><td>${esc(p.out||'—')}</td><td>${workedHours(p)}</td><td><button class="btn small danger" onclick="deletePunch('${p.id}')">Excluir</button></td></tr>`}).join('')||'<tr><td colspan="6"><div class="empty">Nenhum ponto registrado.</div></td></tr>';
+  updatePunchHint();
+}
+function updatePunchHint(){
+  const id=$('punchEmployee').value,e=employeeById(id);
+  if(!e){$('punchHint').textContent='Cadastre um funcionário para registrar ponto.';return}
+  const p=state.punches.find(x=>x.empId===id&&x.date===todayISO());
+  $('punchHint').textContent=!p?`${e.name} ainda não registrou entrada hoje.`:p.out?`${e.name}: entrada ${p.in}, saída ${p.out}, total ${workedHours(p)}. Novo clique inicia outro registro.`:`${e.name} entrou às ${p.in}. O próximo registro marcará a saída.`;
+}
+function renderReports(){
+  const active=activeEmployees();
+  const costs=state.departments.map(d=>[d,active.filter(e=>e.dept===d).reduce((s,e)=>s+ +e.salary,0)]).filter(x=>x[1]);
+  const max=Math.max(1,...costs.map(x=>x[1]));
+  $('deptCostChart').innerHTML=costs.map(([d,v])=>`<div class="bar-row"><span>${esc(d)}</span><div class="bar gold"><i style="width:${v/max*100}%"></i></div><strong>${money.format(v)}</strong></div>`).join('')||'<div class="empty">Sem custos cadastrados.</div>';
+  const avg=active.length?active.reduce((s,e)=>s+ +e.salary,0)/active.length:0;
+  const avgTenure=active.length?active.reduce((s,e)=>s+((Date.now()-new Date(e.hired))/31557600000),0)/active.length:0;
+  const womenOrMen='Não coletado';
+  $('peopleIndicators').innerHTML=[
+    ['Funcionários ativos',active.length],['Departamentos',state.departments.length],['Cargos cadastrados',state.roles.length],
+    ['Salário médio',money.format(avg)],['Tempo médio de empresa',avgTenure.toFixed(1).replace('.',',')+' ano(s)'],
+    ['Em férias/afastados',state.employees.filter(e=>['Férias','Afastado'].includes(e.status)).length],['Diversidade de gênero',womenOrMen]
+  ].map(x=>`<div class="kpi-line"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+  $('salaryRanking').innerHTML=[...active].sort((a,b)=>b.salary-a.salary).map((e,i)=>`<tr><td>${i+1}</td><td><div class="person"><div class="avatar">${initials(e.name)}</div><strong>${esc(e.name)}</strong></div></td><td>${esc(e.role)}</td><td>${esc(e.dept)}</td><td>${tenure(e.hired)}</td><td><strong>${money.format(e.salary)}</strong></td></tr>`).join('');
+}
+function renderAll(){renderSelects();renderDashboard();renderEmployees();renderStructure();renderPayroll();renderVacations();renderPunches();renderReports()}
+
+function resetEmployeeForm(){
+  $('employeeForm').reset();$('empId').value='';$('employeeFormTitle').textContent='Cadastrar funcionário';$('empHired').value=todayISO();
+}
+function editEmployee(id){
+  const e=employeeById(id);if(!e)return;
+  $('empId').value=e.id;$('empName').value=e.name;$('empCode').value=e.code;$('empEmail').value=e.email;$('empPhone').value=e.phone||'';
+  $('empStatus').value=e.status;$('empRole').value=e.role;$('empDept').value=e.dept;$('empSalary').value=e.salary;$('empHired').value=e.hired;$('empCity').value=e.city||'';$('empWorkload').value=e.workload||'44h';
+  $('employeeFormTitle').textContent='Editar funcionário';showView('funcionarios');focusEmployeeForm();
+}
+function deleteEmployee(id){
+  const e=employeeById(id);if(!confirm(`Excluir ${e.name}? Férias e pontos vinculados também serão removidos.`))return;
+  state.employees=state.employees.filter(x=>x.id!==id);state.vacations=state.vacations.filter(x=>x.empId!==id);state.punches=state.punches.filter(x=>x.empId!==id);save();toast('Funcionário excluído.');
+}
+$('employeeForm').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const id=$('empId').value||uid();
+  const existing=employeeById(id);
+  const code=$('empCode').value.trim()||existing?.code||'FUN-'+String(state.employees.length+1).padStart(3,'0');
+  const data={id,code,name:$('empName').value.trim(),email:$('empEmail').value.trim(),phone:$('empPhone').value.trim(),status:$('empStatus').value,role:$('empRole').value,dept:$('empDept').value,salary:+$('empSalary').value,hired:$('empHired').value,city:$('empCity').value.trim(),workload:$('empWorkload').value};
+  if(state.employees.some(e=>e.id!==id&&e.email.toLowerCase()===data.email.toLowerCase())){alert('Já existe funcionário com este e-mail.');return}
+  if(existing)Object.assign(existing,data);else state.employees.push(data);
+  save();resetEmployeeForm();toast(existing?'Funcionário atualizado.':'Funcionário cadastrado com sucesso.');
+});
+['employeeSearch','employeeDeptFilter','employeeStatusFilter'].forEach(id=>$(id).addEventListener('input',renderEmployees));
+$('empRole').addEventListener('change',()=>{
+  const r=state.roles.find(x=>x.name===$('empRole').value);
+  if(r){$('empDept').value=r.dept;if(!$('empSalary').value)$('empSalary').value=r.salary||''}
+});
+$('deptForm').addEventListener('submit',ev=>{
+  ev.preventDefault();const name=$('newDept').value.trim();
+  if(state.departments.some(d=>d.toLowerCase()===name.toLowerCase())){alert('Departamento já existe.');return}
+  state.departments.push(name);save();ev.target.reset();toast('Departamento adicionado.');
+});
+function deleteDept(name){
+  if(state.employees.some(e=>e.dept===name)){alert('Não é possível excluir: há funcionários neste departamento.');return}
+  if(!confirm(`Excluir o departamento ${name}?`))return;
+  state.departments=state.departments.filter(d=>d!==name);state.roles=state.roles.filter(r=>r.dept!==name);save();toast('Departamento excluído.');
+}
+$('roleForm').addEventListener('submit',ev=>{
+  ev.preventDefault();const name=$('newRole').value.trim();
+  if(state.roles.some(r=>r.name.toLowerCase()===name.toLowerCase())){alert('Cargo já existe.');return}
+  state.roles.push({id:uid(),name,dept:$('newRoleDept').value,salary:+$('newRoleSalary').value||0});save();ev.target.reset();toast('Cargo adicionado.');
+});
+function deleteRole(id){
+  const r=state.roles.find(x=>x.id===id);
+  if(state.employees.some(e=>e.role===r.name)){alert('Não é possível excluir: há funcionários neste cargo.');return}
+  if(!confirm(`Excluir o cargo ${r.name}?`))return;
+  state.roles=state.roles.filter(x=>x.id!==id);save();toast('Cargo excluído.');
+}
+$('vacationForm').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const data={id:uid(),empId:$('vacEmployee').value,start:$('vacStart').value,end:$('vacEnd').value,status:$('vacStatus').value,bonus:$('vacBonus').value,notes:$('vacNotes').value.trim()};
+  if(data.end<data.start){alert('A data final deve ser igual ou posterior à inicial.');return}
+  const conflict=state.vacations.some(v=>v.empId===data.empId&&v.status!=='Cancelada'&&data.start<=v.end&&data.end>=v.start);
+  if(conflict&&!confirm('Já existe férias desse funcionário no período. Salvar mesmo assim?'))return;
+  state.vacations.push(data);save();ev.target.reset();toast('Férias registradas.');
+});
+function deleteVacation(id){if(confirm('Excluir este registro de férias?')){state.vacations=state.vacations.filter(v=>v.id!==id);save();toast('Férias excluídas.')}}
+$('punchEmployee').addEventListener('change',updatePunchHint);
+function registerPunch(){
+  const empId=$('punchEmployee').value;if(!empId){alert('Selecione um funcionário.');return}
+  const now=new Date(),time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  let p=state.punches.find(x=>x.empId===empId&&x.date===todayISO()&&!x.out);
+  if(p){p.out=time;toast('Saída registrada às '+time+'.')}
+  else{state.punches.push({id:uid(),empId,date:todayISO(),in:time,out:''});toast('Entrada registrada às '+time+'.')}
+  save();
+}
+function deletePunch(id){if(confirm('Excluir este registro de ponto?')){state.punches=state.punches.filter(p=>p.id!==id);save();toast('Ponto excluído.')}}
+
+/* Exportação */
+function download(filename,content,type='text/csv;charset=utf-8'){
+  const blob=new Blob(['\ufeff'+content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),500);
+}
+const csvCell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+function toCSV(headers,rows){return [headers,...rows].map(r=>r.map(csvCell).join(';')).join('\r\n')}
+function toExcel(title,headers,rows){
+  const th=headers.map(h=>`<th style="background:#000;color:#fff;padding:8px">${esc(h)}</th>`).join('');
+  const tr=rows.map(r=>'<tr>'+r.map(c=>`<td style="padding:7px;border:1px solid #bae6fd">${esc(c)}</td>`).join('')+'</tr>').join('');
+  return `<html><head><meta charset="UTF-8"></head><body><h2>${esc(title)}</h2><table border="1" cellspacing="0">${'<tr>'+th+'</tr>'+tr}</table></body></html>`;
+}
+function employeeExportData(){
+  const headers=['Matrícula','Nome','E-mail','Telefone','Cargo','Departamento','Salário bruto','Admissão','Tempo de empresa','Cidade','Carga horária','Status'];
+  const rows=state.employees.map(e=>[e.code,e.name,e.email,e.phone,e.role,e.dept,e.salary,fmtDate(e.hired),tenure(e.hired),e.city,e.workload,e.status]);
+  return {headers,rows};
+}
+function exportEmployees(){const d=employeeExportData();download('funcionarios.csv',toCSV(d.headers,d.rows));toast('Planilha de funcionários gerada.')}
+function exportEmployeesExcel(){const d=employeeExportData();download('funcionarios.xls',toExcel('Funcionários',d.headers,d.rows),'application/vnd.ms-excel;charset=utf-8');toast('Excel de funcionários gerado.')}
+function payrollExportData(){
+  const headers=['Matrícula','Funcionário','Cargo','Departamento','Salário bruto','INSS','IRRF','Salário líquido','FGTS empresa','Custo total'];
+  const rows=activeEmployees().map(e=>{const p=payroll(e);return [e.code,e.name,e.role,e.dept,p.gross.toFixed(2),p.inss.toFixed(2),p.irrf.toFixed(2),p.net.toFixed(2),p.fgts.toFixed(2),p.cost.toFixed(2)]});
+  return {headers,rows};
+}
+function exportPayroll(){const d=payrollExportData();download('folha-pagamento.csv',toCSV(d.headers,d.rows));toast('Folha exportada em CSV.')}
+function exportPayrollExcel(){const d=payrollExportData();download('folha-pagamento.xls',toExcel('Folha de pagamento',d.headers,d.rows),'application/vnd.ms-excel;charset=utf-8');toast('Folha exportada em Excel.')}
+function exportVacations(){
+  const headers=['Funcionário','Cargo','Departamento','Início','Fim','Dias','Status','Abono pecuniário','Observações'];
+  const rows=state.vacations.map(v=>{const e=employeeById(v.empId);return [e?.name,e?.role,e?.dept,fmtDate(v.start),fmtDate(v.end),vacationDays(v),v.status,v.bonus,v.notes]});
+  download('ferias.csv',toCSV(headers,rows));toast('Planilha de férias gerada.');
+}
+function exportPunches(){
+  const headers=['Data','Funcionário','Cargo','Departamento','Entrada','Saída','Horas trabalhadas'];
+  const rows=state.punches.map(p=>{const e=employeeById(p.empId);return [fmtDate(p.date),e?.name,e?.role,e?.dept,p.in,p.out,workedHours(p)]});
+  download('controle-ponto.csv',toCSV(headers,rows));toast('Planilha de ponto gerada.');
+}
+
+load();
+resetEmployeeForm();
+renderAll();
+</script>
+</body>
+</html>
